@@ -269,6 +269,7 @@ if (earlyParams.get('section') === 'doja') document.documentElement.dataset.sect
   <button id="keysBtn">Keys</button>
   <button id="dbgBtn" title="JIT compiler, Java memory, frame counter, logs">Debug</button>
   <button id="padBtn" aria-pressed="false">Buttons</button>
+  <button id="soundBtn" type="button" aria-pressed="true" aria-label="Sound">Sound on</button>
   <button id="full" disabled>Full screen</button>
   <button id="reload">Another game</button>
 </div>
@@ -442,7 +443,7 @@ const EMBED = params.get('embed') === '1';
 const AUTOSTART = params.get('autostart') === '1';
 const HIDE_IDS = {
   debug: ['dbgBtn'], reload: ['reload'], keys: ['keysBtn'],
-  saves: ['export', 'importLabel'], buttons: ['padBtn'], full: ['full'],
+  saves: ['export', 'importLabel'], buttons: ['padBtn'], full: ['full'], sound: ['soundBtn'],
 };
 for (const key of (params.get('hide') || '').split(',')) {
   for (const id of HIDE_IDS[key.trim()] || []) $(id).hidden = true;
@@ -828,6 +829,10 @@ addEventListener('message', e => {
     }
     return;
   }
+  if (e.data.type === 'j2me:sound') {
+    if (typeof e.data.enabled === 'boolean') setSoundEnabled(e.data.enabled);
+    return;
+  }
   if (e.data.type !== 'j2me:close') return;
   leaving = true;
   if (!running || typeof FS === 'undefined') { tellHost('saved'); return; }
@@ -838,14 +843,14 @@ addEventListener('message', e => {
 function resumeAudio() {
   try {
     if (typeof SDL !== 'undefined' && SDL.audioContext && SDL.audioContext.state === 'suspended') {
-      SDL.audioContext.resume();
+      SDL.audioContext.resume().catch(() => {});
     }
   } catch (e) {}
 }
 document.addEventListener('keydown', resumeAudio);
 document.addEventListener('pointerdown', resumeAudio);
 function watchSafariSound() {
-  if (!EMBED || parent === window || !/Version\/.*Safari\//.test(navigator.userAgent) ||
+  if (!soundEnabled || !EMBED || parent === window || !/Version\/.*Safari\//.test(navigator.userAgent) ||
       /Android|Chrome|Chromium|CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent)) return;
   const hint = $('soundHint');
   let language = navigator.language;
@@ -998,6 +1003,30 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
 };
+let soundEnabled = store.get('phoneme-sound', true) !== false;
+function updateSoundButton() {
+  $('soundBtn').textContent = soundEnabled ? 'Sound on' : 'Sound off';
+  $('soundBtn').setAttribute('aria-pressed', String(soundEnabled));
+}
+function applySoundSetting() {
+  if (running && window.Module && typeof Module._fk_web_set_muted === 'function') {
+    Module._fk_web_set_muted(soundEnabled ? 0 : 1);
+  }
+}
+function setSoundEnabled(enabled) {
+  soundEnabled = enabled;
+  store.set('phoneme-sound', enabled);
+  updateSoundButton();
+  applySoundSetting();
+  if (enabled) resumeAudio();
+  else $('soundHint').hidden = true;
+}
+updateSoundButton();
+$('soundBtn').addEventListener('click', () => {
+  setSoundEnabled(!soundEnabled);
+  if (running) $('canvas').focus({ preventScroll: true });
+});
+
 let keymap = store.get('phoneme-keys', null) || defaultKeymap();
 function defaultKeymap() {
   const m = {};
@@ -1476,6 +1505,7 @@ $('start').addEventListener('click', async () => {
     }],
     onRuntimeInitialized() {
       running = true;
+      applySoundSetting();
       watchSafariSound();
       ov.style.display = 'none';
       $('full').disabled = false;

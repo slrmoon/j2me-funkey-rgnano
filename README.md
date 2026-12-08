@@ -533,6 +533,11 @@ after one).
   need nothing. Up to 64 MB per file.
 - Full screen needs `allowfullscreen` on the iframe; without it the button
   is hidden.
+- The **Sound** button controls game audio before and during play. The page
+  remembers the setting. An embedding page can also send
+  `{ type: 'j2me:sound', enabled: false }` (or `true`) to the iframe with
+  `postMessage`, using the emulator's origin as the target. Use `hide=sound`
+  to hide the emulator's button when the host supplies its own.
 - Saves and recent games are kept in the emulator's browser storage. Inside
   an iframe browsers keep them separately for each host site, and some may
   clear them; **Export saves** works there too.

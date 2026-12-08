@@ -97,6 +97,7 @@ SUBSYSTEM_MEDIA_JAVA_FILES += \
     $(FKA_CLASSES_DIR)/com/nokia/mid/ui/FullCanvas.java \
     $(FKA_CLASSES_DIR)/com/nokia/mid/ui/DirectGraphics.java \
     $(FKA_CLASSES_DIR)/com/nokia/mid/ui/DirectUtils.java \
+    $(FKA_CLASSES_DIR)/com/nokia/mid/ui/DeviceVibration.java \
     $(FKA_CLASSES_DIR)/com/nokia/mid/ui/DeviceControl.java \
     $(FKA_CLASSES_DIR)/com/nokia/mid/sound/Sound.java \
     $(FKA_CLASSES_DIR)/com/nokia/mid/sound/SoundListener.java \

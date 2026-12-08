@@ -19,6 +19,19 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+
+static int g_muted;
+
+EMSCRIPTEN_KEEPALIVE void fk_web_set_muted(int muted)
+{
+    fka_lock();
+    g_muted = muted != 0;
+    fka_unlock();
+}
+#endif
+
 static int g_open;
 static int g_channels;
 static int g_sum;
@@ -98,6 +111,14 @@ static void callback(void *user, Uint8 *stream, int bytes)
             }
         }
     }
+
+#ifdef __EMSCRIPTEN__
+    /* Keep rendering so muted playback advances and delivers its events. */
+    if (g_muted) {
+        memset(stream, 0, (size_t) bytes);
+        return;
+    }
+#endif
 
     if (g_channels == 1) {
         memcpy(out, g_buf, sizeof(int16_t) * (size_t) frames);

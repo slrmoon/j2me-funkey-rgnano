@@ -1,6 +1,6 @@
 package com.nttdocomo.ui;
 
-import com.funkey.doja.DoJaRuntime;
+import com.nokia.mid.ui.DeviceVibration;
 
 public class PhoneSystem {
     public static final int ATTR_BACKLIGHT_OFF = 0;
@@ -79,6 +79,13 @@ public class PhoneSystem {
     public static void setAttribute(int device, int attribute) {
         if (device >= 0 && device < attrs.length) {
             attrs[device] = attribute;
+            if (device == DEV_VIBRATOR) {
+                if (attribute == ATTR_VIBRATOR_ON) {
+                    DeviceVibration.vibrate(DeviceVibration.UNTIL_STOP_DURATION);
+                } else if (attribute == ATTR_VIBRATOR_OFF) {
+                    DeviceVibration.vibrate(0);
+                }
+            }
         }
     }
 

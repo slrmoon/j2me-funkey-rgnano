@@ -27,44 +27,40 @@
 #include <anc_vibrate.h>
 #include <midp_logging.h>
 
-/**
- * @file
- *
- * @brief Native code to handle vibrate control
- *
- * @note If the target platform does not have vibrate capability 
- * then there is no need to modify this file. 
- */
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
 
-/**
- * Platform dependent implementation of startVibrate
- *
- * @note start vibrate is not implemented, as planned.
- * @parameter dur duration of the vibrate period in 
- *            microseconds
- * @return KNI_FALSE:  if this device does not support vibrate
- */
-jboolean anc_start_vibrate(int dur)
+EM_JS(int, web_vibrate, (int duration), {
+    if (typeof navigator === 'undefined' ||
+        typeof navigator.vibrate !== 'function') {
+        return 0;
+    }
+    return duration < 0 || navigator.vibrate(duration) ? 1 : 0;
+});
+
+jboolean anc_vibration_supported(void)
 {
-    REPORT_CALL_TRACE1(LC_CORE, "LF:STUB:anc_start_vibrate(%d)\n", dur);
+    return web_vibrate(-1) ? KNI_TRUE : KNI_FALSE;
+}
+#endif
 
-    /* Suppress unused parameter warning */
-    (void)dur;
-
-    /* Not yet implemented */
+jboolean anc_start_vibrate(int duration)
+{
+#ifdef __EMSCRIPTEN__
+    return web_vibrate(duration) ? KNI_TRUE : KNI_FALSE;
+#else
+    REPORT_CALL_TRACE1(LC_CORE, "LF:STUB:anc_start_vibrate(%d)\n", duration);
+    (void)duration;
     return KNI_FALSE;
+#endif
 }
 
-/**
- * Platform dependent implementation of stopVibrate.
- *
- * @note stop vibrate is not implemented, as planned.
- * @return KNI_FALSE: if this device does not support vibrate
- */
 jboolean anc_stop_vibrate(void)
 {
+#ifdef __EMSCRIPTEN__
+    return anc_start_vibrate(0);
+#else
     REPORT_CALL_TRACE(LC_CORE, "LF:STUB:anc_stop_vibrate()\n");
-    
-    /* Not yet implemented */
     return KNI_FALSE;
+#endif
 }

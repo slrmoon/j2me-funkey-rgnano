@@ -51,6 +51,11 @@ extern "C" {
  */ 
 extern jboolean anc_stop_vibrate(void);
 
+#ifdef __EMSCRIPTEN__
+/* Query browser API availability without starting or stopping vibration. */
+extern jboolean anc_vibration_supported(void);
+#endif
+
 /**
  * Vibrate porting function: Start vibration.
  *

@@ -11,9 +11,13 @@ public final class DeviceControl {
     }
 
     public static void startVibra(int frequency, long duration) {
+        if (frequency >= 0 && duration >= 0) {
+            DeviceVibration.vibrate(frequency == 0 ? 0 : duration);
+        }
     }
 
     public static void stopVibra() {
+        DeviceVibration.vibrate(0);
     }
 
     public static void setLightOn(int num) {

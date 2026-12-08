@@ -44,12 +44,12 @@
  * CLASS:         javax.microedition.lcdui.Display
  * TYPE:          native function to play vibration
  * OVERVIEW:      turn on the vibrator mechanism for <code>dur</code>
- *                microseconds, or turn off the vibrator if 
+ *                milliseconds, or turn off the vibrator if
  *                <code>dur</code> is zero, return false if this
  *                <code>Display</code> does not have foreground.
  * INTERFACE (operand stack manipulation):
  *   parameters:  display the display ID associated with the Display object
- *                dur duration of vibration in microseconds
+ *                dur duration of vibration in milliseconds
  *   returns:     KNI_TRUE if the device supports vibrate and Display has
  *                foreground,
  *                KNI_FALSE otherwise
@@ -60,9 +60,39 @@ KNIDECL(javax_microedition_lcdui_Display_vibrate0) {
     int dur = KNI_GetParameterAsInt(2);
     int displayId = KNI_GetParameterAsInt(1);
 
-    if(!midpHasForeground(displayId) || anc_stop_vibrate() == KNI_FALSE){
+    if (!midpHasForeground(displayId)) {
         KNI_ReturnBoolean(KNI_FALSE);
-    } else {
-        KNI_ReturnBoolean(anc_start_vibrate(dur));
     }
+
+#ifdef __EMSCRIPTEN__
+    /* The browser replaces any active vibration when given a new duration. */
+    KNI_ReturnBoolean(dur == 0 ? anc_stop_vibrate() : anc_start_vibrate(dur));
+#else
+    if (anc_stop_vibrate() == KNI_FALSE) {
+        KNI_ReturnBoolean(KNI_FALSE);
+    }
+    KNI_ReturnBoolean(anc_start_vibrate(dur));
+#endif
+}
+
+KNIEXPORT KNI_RETURNTYPE_VOID
+KNIDECL(com_nokia_mid_ui_DeviceVibration_vibrate0) {
+#ifdef __EMSCRIPTEN__
+    int duration = KNI_GetParameterAsInt(1);
+    if (duration == 0) {
+        anc_stop_vibrate();
+    } else {
+        anc_start_vibrate(duration);
+    }
+#endif
+    KNI_ReturnVoid();
+}
+
+KNIEXPORT KNI_RETURNTYPE_BOOLEAN
+KNIDECL(com_nokia_mid_ui_DeviceVibration_isSupported) {
+#ifdef __EMSCRIPTEN__
+    KNI_ReturnBoolean(anc_vibration_supported());
+#else
+    KNI_ReturnBoolean(KNI_FALSE);
+#endif
 }
