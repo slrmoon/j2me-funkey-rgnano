@@ -1,0 +1,7 @@
+PackageURL = runtime-diagnostics.jar
+AppName = DoJa Diagnostics
+AppVer = 1.0.0
+AppClass = DoJaDiagnostics
+AppSize = 21611
+DrawArea = 240x240
+SPsize = 0
