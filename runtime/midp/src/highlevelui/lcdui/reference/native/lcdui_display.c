@@ -38,6 +38,10 @@
 #include <lcdlf_export.h>
 #include <midpEventUtil.h>
 
+#ifdef __EMSCRIPTEN__
+extern void lfjport_set_system_screen(jboolean mode);
+#endif
+
 
 /**
  * Calls platform specific function to redraw a portion of the display.
@@ -90,7 +94,7 @@ KNIDECL(javax_microedition_lcdui_Display_refresh0) {
  * <p>
  * Java declaration:
  * <pre>
- *    setFullScreen0(IZ)V
+ *    setFullScreen0(IZZ)V
  * </pre>
  * Java parameters:
  * <pre>
@@ -106,6 +110,9 @@ KNIDECL(javax_microedition_lcdui_Display_setFullScreen0) {
     jint displayId = KNI_GetParameterAsInt(1);
 
     if (midpHasForeground(displayId)) {
+#ifdef __EMSCRIPTEN__
+      lfjport_set_system_screen(KNI_GetParameterAsBoolean(3));
+#endif
       lcdlf_set_fullscreen_mode(mode);
     }
     KNI_ReturnVoid();

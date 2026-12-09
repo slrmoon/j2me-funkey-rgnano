@@ -52,7 +52,7 @@
 
   <integer
         Key="SCREEN_COLOR_BG"
-      Value="0xFFFFFF"/>
+      Value="0xDDDFE4"/>
 
   <integer
         Key="SCREEN_COLOR_HS_BG"
@@ -60,27 +60,27 @@
 
   <integer
         Key="SCREEN_COLOR_FG"
-      Value="0x000000"/>
+      Value="0x3E4045"/>
 
   <integer
         Key="SCREEN_COLOR_BG_HL"
-      Value="0xFFCC33"/>
+      Value="0xF3D9C1"/>
 
   <integer
         Key="SCREEN_COLOR_FG_HL"
-      Value="0x000000"/>
+      Value="0x3E4045"/>
 
   <integer
         Key="SCREEN_COLOR_BORDER"
-      Value="0x000000"/>
+      Value="0xC0C2C7"/>
 
   <integer
         Key="SCREEN_COLOR_BORDER_HL"
-      Value="0xFFCC33"/>
+      Value="0xE76F00"/>
 
   <integer
         Key="SCREEN_COLOR_TRAVERSE_IND"
-      Value="0xFFCC33"/>
+      Value="0xE76F00"/>
 
   <integer
         Key="SCREEN_BORDER_STYLE"
@@ -104,12 +104,12 @@
 
   <image
         Key="SCREEN_IMAGE_WASH"
-      Value="screen.image_wash"
+      Value=""
     Romized="false"/>
 
   <image
         Key="SCREEN_IMAGE_BG"
-      Value="screen.image_bg"
+      Value=""
     Romized="false"/>
 
   <composite_image
@@ -233,27 +233,27 @@
 
   <integer
         Key="SOFTBTN_COLOR_FG"
-      Value="0xFFFFFF"/>
+      Value="0x3E4045"/>
 
   <integer
         Key="SOFTBTN_COLOR_FG_SHD"
-      Value="0x000000"/>
+      Value="0xECEEF1"/>
 
   <integer
         Key="SOFTBTN_COLOR_BG"
-      Value="0x264DB6"/>
+      Value="0xECEEF1"/>
 
   <integer
         Key="SOFTBTN_COLOR_MU_FG"
-      Value="0xFFFFFF"/>
+      Value="0x3E4045"/>
 
   <integer
         Key="SOFTBTN_COLOR_MU_FG_SHD"
-      Value="0x000000"/>
+      Value="0xF3D9C1"/>
 
   <integer
         Key="SOFTBTN_COLOR_MU_BG"
-      Value="0xFF9933"/>
+      Value="0xF3D9C1"/>
 
   <integer
         Key="SOFTBTN_COLOR_AU_FG"
@@ -281,13 +281,13 @@
 
   <composite_image
         Key="SOFTBTN_IMAGE_BG"
-      Value="softbtn.image_bg"
+      Value=""
      Pieces="3"
     Romized="false"/>
 
   <composite_image
         Key="SOFTBTN_IMAGE_MU_BG"
-      Value="softbtn.image_mu_bg"
+      Value=""
      Pieces="3"
     Romized="false"/>
 
@@ -433,7 +433,7 @@
 
   <integer
         Key="TITLE_MARGIN"
-      Value="5"/>
+      Value="8"/>
 
   <integer
         Key="TITLE_TEXT_ALIGN_X"
@@ -445,15 +445,15 @@
 
   <integer
         Key="TITLE_COLOR_FG"
-      Value="0xFFFFFF"/>
+      Value="0x3E4045"/>
 
   <integer
         Key="TITLE_COLOR_FG_SHD"
-      Value="0x000000"/>
+      Value="0xECEEF1"/>
 
   <integer
         Key="TITLE_COLOR_BG"
-      Value="0x1F3FB1"/>
+      Value="0xECEEF1"/>
 
   <font
         Key="TITLE_FONT"
@@ -461,7 +461,7 @@
 
   <composite_image
         Key="TITLE_IMAGE_BG"
-      Value="title.image_bg"
+      Value=""
      Pieces="3"
     Romized="false"/>
 
@@ -1012,11 +1012,11 @@
 
   <integer
         Key="MENU_WIDTH"
-      Value="144"/>
+      Value="184"/>
 
   <integer
         Key="MENU_HEIGHT"
-      Value="159"/>
+      Value="187"/>
 
   <integer
         Key="MENU_ALIGN_X"
@@ -1028,11 +1028,11 @@
 
   <integer
         Key="MENU_TITLE_X"
-      Value="80"/>
+      Value="92"/>
 
   <integer
         Key="MENU_TITLE_Y"
-      Value="2"/>
+      Value="4"/>
 
   <integer
         Key="MENU_TITLE_MAXWIDTH"
@@ -1044,15 +1044,15 @@
 
   <integer
         Key="MENU_MAX_ITEMS"
-      Value="9"/>
+      Value="8"/>
 
   <integer
         Key="MENU_ITEM_HEIGHT"
-      Value="15"/>
+      Value="20"/>
 
   <integer
         Key="MENU_ITEM_TOPOFFSET"
-      Value="21"/>
+      Value="24"/>
 
   <integer
         Key="MENU_ITEM_INDEX_ANCHOR_X"
@@ -1064,31 +1064,31 @@
 
   <integer
         Key="MENU_COLOR_BG"
-      Value="0xFFEAA1"/>
+      Value="0xF6F7F9"/>
 
   <integer
         Key="MENU_COLOR_BG_SEL"
-      Value="0xFFCC33"/>
+      Value="0xF3D9C1"/>
 
   <integer
         Key="MENU_COLOR_TITLE"
-      Value="0x000000"/>
+      Value="0x3E4045"/>
 
   <integer
         Key="MENU_COLOR_INDEX"
-      Value="0x000000"/>
+      Value="0x6F7176"/>
 
   <integer
         Key="MENU_COLOR_INDEX_SEL"
-      Value="0x000000"/>
+      Value="0x9A4A00"/>
 
   <integer
         Key="MENU_COLOR_ITEM"
-      Value="0x000000"/>
+      Value="0x3E4045"/>
 
   <integer
         Key="MENU_COLOR_ITEM_SEL"
-      Value="0x000000"/>
+      Value="0x3E4045"/>
 
   <string
         Key="MENU_TEXT_TITLE"
@@ -1108,7 +1108,7 @@
 
   <composite_image
         Key="MENU_IMAGE_BG"
-      Value="menu.image_bg"
+      Value=""
      Pieces="9"
     Romized="false"/>
 

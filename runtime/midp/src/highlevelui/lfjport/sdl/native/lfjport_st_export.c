@@ -39,6 +39,10 @@
 #include "midp_constants_data.h"
 #include "lfjport_scale.h"
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
+
 extern int characterColor(SDL_Surface *dst, Sint16 x, Sint16 y, char c,
                           Uint32 color);
 
@@ -204,6 +208,10 @@ static void screen_flip(void) {
 SDL_Surface     *Native_SDL_PScreen;
 static jboolean  Native_SDL_ScreenOrientation;
 static jboolean  Native_SDL_Fullscreen;
+#ifdef __EMSCRIPTEN__
+static SDL_Surface *SystemScreen[2];
+static jboolean SystemScreenActive;
+#endif
 static int       OriginalOrientation, OriginalWidth, OriginalHeight;
 static int       PresentScaleMode;
 static int       PresentScaleRatio;
@@ -1226,6 +1234,9 @@ static int apply_refresh_bounds(int visibleWidth, int visibleHeight,
 static void update_refresh_bounds(int x1, int y1, int x2, int y2) {
     int fullW = OriginalWidth > 0 ? OriginalWidth : PresentW;
     int fullH = OriginalHeight > 0 ? OriginalHeight : PresentH;
+#ifdef __EMSCRIPTEN__
+    if (SystemScreenActive) return;
+#endif
 
     if (x2 <= x1 || y2 <= y1) {
         return;
@@ -1350,6 +1361,12 @@ static void compute_present_layout(int visibleWidth, int visibleHeight,
     layout->areaH = visibleHeight;
     layout->name = "fill";
 
+#ifdef __EMSCRIPTEN__
+    if (SystemScreenActive) {
+        compute_fit_layout(layout);
+        return;
+    }
+#endif
     if (PresentScaleMode == PRESENT_SCALE_FILL) {
         layout->name = "fill";
         return;
@@ -2300,6 +2317,20 @@ int PhoneMEDisplayHandleSDLEvent(SDL_Event *event) {
     return 0;
 }
 
+static SDL_Surface *logical_screen(void) {
+#ifdef __EMSCRIPTEN__
+    if (SystemScreenActive) return SystemScreen[Native_SDL_ScreenOrientation != 0];
+#endif
+    return Native_SDL_ScreenOrientation ? Native_SDL_VScreen : Native_SDL_HScreen;
+}
+
+static void bind_logical_screen(void) {
+    SDL_Surface *screen = logical_screen();
+    gxj_system_screen_buffer.pixelData = screen->pixels;
+    gxj_system_screen_buffer.width = screen->w;
+    gxj_system_screen_buffer.height = screen->h;
+}
+
 void PhoneMEOverlayRefresh(void) {
     if (Native_SDL_Screen == NULL ||
         Native_SDL_HScreen == NULL ||
@@ -2307,11 +2338,7 @@ void PhoneMEOverlayRefresh(void) {
         return;
     }
 
-    if (Native_SDL_ScreenOrientation) {
-        present_surface(Native_SDL_VScreen, OriginalOrientation == 0);
-    } else {
-        present_surface(Native_SDL_HScreen, OriginalOrientation == 1);
-    }
+    present_surface(logical_screen(), Native_SDL_ScreenOrientation != OriginalOrientation);
     screen_flip();
 }
 
@@ -2445,15 +2472,26 @@ int lfjport_ui_init()
              SDL_GetError());
      return(-4);
    }
+  {
+  int rotationSize = OriginalHeight > OriginalWidth ? OriginalHeight : OriginalWidth;
+#ifdef __EMSCRIPTEN__
+  if (rotationSize < 320) rotationSize = 320;
+  SystemScreenActive = KNI_FALSE;
+  SystemScreen[0] = SDL_CreateRGBSurface(SDL_SWSURFACE, 240, 320, 16, 0xF800, 0x07E0, 0x001F, 0);
+  SystemScreen[1] = SDL_CreateRGBSurface(SDL_SWSURFACE, 320, 240, 16, 0xF800, 0x07E0, 0x001F, 0);
+  if (SystemScreen[0] == NULL || SystemScreen[1] == NULL) return -5;
+  SDL_LockSurface(SystemScreen[0]);
+  SDL_LockSurface(SystemScreen[1]);
+#endif
   Native_SDL_PScreen = SDL_CreateRGBSurface(SDL_SWSURFACE,
-                                            OriginalHeight > OriginalWidth ? OriginalHeight : OriginalWidth,
-                                            OriginalHeight > OriginalWidth ? OriginalHeight : OriginalWidth,
+                                            rotationSize, rotationSize,
                                             16, 0x0000F800, 0x000007E0, 0x0000001F, 0x00000000);
   if (Native_SDL_PScreen == NULL)
    { fprintf(stderr, "lfjport_ui_init: SDL_CreateRGBSurface P failed: %s\n",
              SDL_GetError());
      return(-5);
    }
+  }
   SDL_LockSurface(Native_SDL_HScreen);
   SDL_LockSurface(Native_SDL_VScreen);
   gxj_system_screen_buffer.width = OriginalWidth;
@@ -2498,22 +2536,18 @@ void VideoCopyRotate(unsigned short *Buffer, unsigned short *Video)
 
 void lfjport_refresh(int x1, int y1, int x2, int y2)
 {
+  SDL_Surface *screen;
   wait_frame_limit();
   fps_count_frame();
   fatal_frame_tick();
   update_refresh_bounds(x1, y1, x2, y2);
-  SDL_UnlockSurface(Native_SDL_HScreen);
-  SDL_UnlockSurface(Native_SDL_VScreen);
-  if (Native_SDL_ScreenOrientation) {
-      present_surface(Native_SDL_VScreen, OriginalOrientation == 0);
-  } else {
-      present_surface(Native_SDL_HScreen, OriginalOrientation == 1);
-  }
+  screen = logical_screen();
+  SDL_UnlockSurface(screen);
+  present_surface(screen, Native_SDL_ScreenOrientation != OriginalOrientation);
   /* SDL_Flip alone pushes the frame (on a software surface it is the full
    * update); calling SDL_UpdateRect before it copied every frame twice */
   screen_flip();
-  SDL_LockSurface(Native_SDL_HScreen);
-  SDL_LockSurface(Native_SDL_VScreen);
+  SDL_LockSurface(screen);
 }
 
 /**
@@ -2540,6 +2574,18 @@ void lfjport_set_fullscreen_mode(jboolean mode)
 { Native_SDL_Fullscreen = mode;
 }
 
+#ifdef __EMSCRIPTEN__
+void lfjport_set_system_screen(jboolean mode) {
+    if (SystemScreenActive == mode) return;
+    SystemScreenActive = mode;
+    bind_logical_screen();
+    RefreshBoundsValid = 0;
+    EM_ASM({
+        if (Module.onSystemScreen) Module.onSystemScreen(!!$0);
+    }, mode);
+}
+#endif
+
 /**
  * Resets native resources when foreground is gained by a new display.
  */
@@ -2552,9 +2598,7 @@ void lfjport_gained_foreground()
  */
 jboolean lfjport_reverse_orientation() 
 { Native_SDL_ScreenOrientation = !Native_SDL_ScreenOrientation;
-  gxj_system_screen_buffer.pixelData = Native_SDL_ScreenOrientation ? Native_SDL_VScreen->pixels : Native_SDL_HScreen->pixels;
-  gxj_system_screen_buffer.width = Native_SDL_ScreenOrientation ? OriginalHeight : OriginalWidth;
-  gxj_system_screen_buffer.height = Native_SDL_ScreenOrientation ? OriginalWidth : OriginalHeight;
+  bind_logical_screen();
   return Native_SDL_ScreenOrientation;
 }
 
@@ -2569,12 +2613,12 @@ jboolean lfjport_get_reverse_orientation()
  * Return screen width
  */
 int lfjport_get_screen_width() 
-{ return Native_SDL_ScreenOrientation ? OriginalHeight : OriginalWidth;
+{ return gxj_system_screen_buffer.width;
 }
 
 /**
  * Return screen height
  */
 int lfjport_get_screen_height() 
-{ return Native_SDL_ScreenOrientation ? OriginalWidth : OriginalHeight;
+{ return gxj_system_screen_buffer.height;
 }

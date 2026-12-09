@@ -429,6 +429,7 @@ public class Display {
 
     /** The last mode value passed to lSetFullScreen method. */
     boolean lastFullScnMode;
+    private boolean lastSystemScreen;
 
     /** Display access helper class. */
     DisplayAccessImpl accessor;
@@ -2029,16 +2030,23 @@ public class Display {
      *        False - otherwise
      */
     void lSetFullScreen(boolean wantFullScnMode) {
+        lSetFullScreen(wantFullScnMode, false);
+    }
+
+    /** Updates both fullscreen layout and the system-screen drawing surface. */
+    void lSetFullScreen(boolean wantFullScnMode, boolean systemScreen) {
 
         if (!screenModeKnown) {
             screenModeKnown = true;
-        } else if (lastFullScnMode == wantFullScnMode) {
+        } else if (lastFullScnMode == wantFullScnMode &&
+                   lastSystemScreen == systemScreen) {
             // we already asked for that kind of screen mode
             return;
         }
         lastFullScnMode = wantFullScnMode;
 
-        setFullScreen0(displayId, wantFullScnMode);
+        lastSystemScreen = systemScreen;
+        setFullScreen0(displayId, wantFullScnMode, systemScreen);
 
         Display.WIDTH = getScreenWidth0();
         Display.HEIGHT = getScreenHeight0();
@@ -2324,7 +2332,8 @@ public class Display {
      *             available space should be given to content; false -
      *             some areas can be reserved for ticker, title, commands.
      */
-    private native void setFullScreen0(int displayId, boolean mode);
+    private native void setFullScreen0(int displayId, boolean mode,
+                                       boolean systemScreen);
 
     // #ifdef ENABLE_CHAMELEON
     /**

@@ -363,7 +363,7 @@ public class MenuLayer extends ScrollablePopupLayer {
      */ 
     protected void alignMenu() {
         
-        bounds[W] = MenuSkin.WIDTH;
+        bounds[W] = Math.min(MenuSkin.WIDTH, ScreenSkin.WIDTH);
 
         switch (MenuSkin.ALIGN_X) {
             case Graphics.LEFT:
@@ -396,7 +396,11 @@ public class MenuLayer extends ScrollablePopupLayer {
      * Renders the body of the menu.
      * @param g the graphics context to be updated
      */
-    protected void paintBody(Graphics g) {        
+    protected void paintBody(Graphics g) {
+        if (MenuSkin.IMAGE_BG == null) {
+            g.setColor(ScreenSkin.COLOR_BORDER);
+            g.drawRect(0, 0, bounds[W] - 1, bounds[H] - 1);
+        }
         if (MenuSkin.TEXT_TITLE != null) {
             // IMPL_NOTE enforce MenuSkin.TITLE_MAXWIDTH based on
             // title value and font, add '...' to titles which
@@ -404,7 +408,7 @@ public class MenuLayer extends ScrollablePopupLayer {
             g.setFont(MenuSkin.FONT_TITLE);
             g.setColor(MenuSkin.COLOR_TITLE);
             g.drawString(MenuSkin.TEXT_TITLE,
-                         MenuSkin.TITLE_X,
+                         MenuSkin.TITLE_X - (MenuSkin.WIDTH - bounds[W]) / 2,
                          MenuSkin.TITLE_Y,
                          Graphics.TOP | MenuSkin.TITLE_ALIGN);
         }

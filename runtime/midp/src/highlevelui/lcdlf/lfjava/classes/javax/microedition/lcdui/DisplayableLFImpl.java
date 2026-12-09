@@ -197,7 +197,7 @@ class DisplayableLFImpl implements DisplayableLF {
                 // IMPL_NOTE: Notify MainWindow of screen mode change
                 
                 // currentDisplay is not null when lIsShown is true
-                currentDisplay.lSetFullScreen(mode);
+                currentDisplay.lSetFullScreen(mode, owner instanceof Screen);
                 
                 layout();
                 updateCommandSet();
@@ -270,7 +270,13 @@ class DisplayableLFImpl implements DisplayableLF {
         synchronized (Display.LCDUILock) {
 
             // Assure correct screen mode
-            currentDisplay.lSetFullScreen(owner.isInFullScreenMode);
+            int previousWidth = Display.WIDTH;
+            int previousHeight = Display.HEIGHT;
+            currentDisplay.lSetFullScreen(owner.isInFullScreenMode,
+                                          owner instanceof Screen);
+            if (previousWidth != Display.WIDTH || previousHeight != Display.HEIGHT) {
+                layout();
+            }
             copyDefferedSizeChange = defferedSizeChange;
             defferedSizeChange = false;
         }
