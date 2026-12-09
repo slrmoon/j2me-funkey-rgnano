@@ -291,7 +291,7 @@ if (earlyParams.get('section') === 'doja') document.documentElement.dataset.sect
 // IndexedDB, one folder per game.
 const params = new URLSearchParams(location.search);
 // build id (scripts/build-web.sh): a new build is never mixed with cached files
-const V = '?v=380143c-1796798846';
+const V = '?v=f9c6eee-1796820206';
 const $ = id => document.getElementById(id);
 const logEl = $('log');
 function log(s) {
@@ -1432,12 +1432,15 @@ $('start').addEventListener('click', async () => {
   if (started) { startAgain(true); return; }   // after the game ended
   started = true;
   $('start').disabled = true;
-  const lcd = /^(\d+)x(\d+)$/.exec(params.get('lcd') || (game.doja ? game.doja.area : '240x320'));
-  if (lcd && ROTATE) [lcd[1], lcd[2]] = [lcd[2], lcd[1]];
-  if (lcd) {
-    $('stage').style.aspectRatio = lcd[1] + ' / ' + lcd[2];
-    $('stage').style.maxWidth = 'calc(var(--stage-h) * ' + lcd[1] + ' / ' + lcd[2] + ')';
+  const launchSize = params.get('lcd') || (game.doja ? game.doja.area : '240x320');
+  function setStageSize(size) {
+    const lcd = /^(\d+)x(\d+)$/.exec(size);
+    if (!lcd) return;
+    const [width, height] = ROTATE ? [lcd[2], lcd[1]] : [lcd[1], lcd[2]];
+    $('stage').style.aspectRatio = width + ' / ' + height;
+    $('stage').style.maxWidth = 'calc(var(--stage-h) * ' + width + ' / ' + height + ')';
   }
+  setStageSize(launchSize);
   if (ROTATE) {
     // the canvas keeps the game's own shape and is turned inside the stage
     const st = $('stage');
@@ -1457,6 +1460,10 @@ $('start').addEventListener('click', async () => {
   let runtimeJar = game.bytes;
   window.Module = {
     locateFile: path => path + V,   // midp-files.data
+    onSystemScreen(active) {
+      setStageSize(active ? '240x320' : launchSize);
+      stageResized();
+    },
     canvas: $('canvas'),
     arguments: (game.net ? ['-Dnet.replay=/game/game.net'] : []).concat(game.doja ? dojaArgs(rmsDir + '/game.sp')
                          : ['-UseVerifier', '-classpathext', '/game/game.jar', 'internal', game.main]),
