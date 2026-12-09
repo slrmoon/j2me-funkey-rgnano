@@ -755,6 +755,33 @@ async function readZip(bytes) {
   return out;
 }
 
+async function prepareDoJaJar(bytes) {
+  // Go! Go! Dungeon C001.04 (P506iC) starts its worker before the
+  // constructor initializes the graphics and audio state it reads.
+  if (bytes.length !== 30562 || crc32(bytes) !== 0xbe291d0b) return bytes;
+  const entries = await readZip(bytes);
+  const entry = entries.find(file => file.name === 'a.class');
+  if (!entry || crc32(entry.bytes) !== 0xc2b8f77d) return bytes;
+
+  // Offsets in this exact class: a.<init>() starts its thread at BCI
+  // 268 and returns at BCI 364. Keep all existing branch and stack-map
+  // targets by padding the old call and inserting it before the return.
+  const codeOffset = 10922, startOffset = codeOffset + 268;
+  const returnOffset = codeOffset + 364, callLength = 6;
+  const original = entry.bytes;
+  const patched = new Uint8Array(original.length + callLength);
+  patched.set(original.subarray(0, returnOffset));
+  patched.set(original.subarray(startOffset, startOffset + callLength), returnOffset);
+  patched.set(original.subarray(returnOffset), returnOffset + callLength);
+  patched.fill(0, startOffset, startOffset + callLength);
+  const view = new DataView(patched.buffer);
+  for (const offset of [codeOffset - 12, codeOffset - 4]) {
+    view.setUint32(offset, view.getUint32(offset) + callLength);
+  }
+  entry.bytes = patched;
+  return new Uint8Array(await makeZip(entries).arrayBuffer());
+}
+
 $('export').addEventListener('click', async () => {
   if (!game) return;
   try {
@@ -1427,6 +1454,7 @@ $('start').addEventListener('click', async () => {
   }
   status('Starting ' + game.name + '…');
   const rmsDir = rmsDirOf(game);
+  let runtimeJar = game.bytes;
   window.Module = {
     locateFile: path => path + V,   // midp-files.data
     canvas: $('canvas'),
@@ -1437,7 +1465,7 @@ $('start').addEventListener('click', async () => {
     setStatus: s => s && status(s),
     preRun: [function () {
       FS.mkdir('/game');
-      FS.writeFile('/game/game.jar', game.bytes);
+      FS.writeFile('/game/game.jar', runtimeJar);
       if (game.net) FS.writeFile('/game/game.net', game.net);
       // getAppProperty() reads a .jad next to the jar: made from the
       // manifest, as the other launchers do
@@ -1545,6 +1573,7 @@ $('start').addEventListener('click', async () => {
     },
   };
   try {
+    if (game.doja) runtimeJar = await prepareDoJaJar(runtimeJar);
     // the runtime reads its own module bytes (emscripten_sig.js)
     Module.wasmBinary = await (await fetch('runMidlet.wasm' + V)).arrayBuffer();
     await loadScript('midp-files.js' + V);
